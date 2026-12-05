@@ -18,7 +18,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 function procesosInvitado(){
 
     btnInicio.href = '../../index.html';
-    btnCatalogo.href = '../../index.html';
+    btnCatalogo.href = 'catalogo.html';
     
     btnBiblioteca.innerHTML = `
         <a class="btn btn-outline-secondary" onclick="mensajeLog()">
