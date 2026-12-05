@@ -1,5 +1,5 @@
 document.addEventListener("DOMContentLoaded", async() => {
-sessionStorage.setItem('sesionType', JSON.stringify("Invitado"));
+sessionStorage.setItem('sesionType', "Invitado");
 });
 
 function mensajeLog(){
