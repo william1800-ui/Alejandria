@@ -1,21 +1,14 @@
-document.addEventListener("DOMContentLoaded", async() => {
-sessionStorage.setItem('sesionType', "Invitado");
+document.addEventListener("DOMContentLoaded", () => {
+    if (!sessionStorage.getItem("sesionType")) {
+        sessionStorage.setItem("sesionType", "Invitado");
+    }
 });
 
-function mensajeLog(){
+function mensajeLog() {
     alert("Debes iniciar sesión");
-            return;
 }
-function Ingresar() {
-    try {
-        window.location.href = 'login.html';
 
-    } catch (error) {
-        try {
-            window.location.href = '.html/login.html';
-            
-        } catch (error) {
-            
-        }
-    }
+function Ingresar() {
+    const enSubcarpeta = window.location.pathname.includes("/html/");
+    window.location.href = enSubcarpeta ? "login.html" : "./html/login.html";
 }
