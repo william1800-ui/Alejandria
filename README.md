@@ -11,10 +11,11 @@ Para la elaboración de este proyecto se ha utilizado Visual Studio Code integra
 Instrucciones: 
 Se puede iniciar sin necesidad de una cuenta por lo que solo dos apartados serán inalcanzables así como esta la pagina principal del proyecto.
 Por otro lado se pueden usar las siguientes credenciales para acceder a los dos tipos de cuentas
-administrador: 
+Administrador: 
 - Nombre: will 
 - Contraseña: admin123
-Cliente
+
+Cliente:
 - Nombre: dann
 - Contraseña: user123
 
