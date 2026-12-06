@@ -1,98 +1,147 @@
-document.addEventListener("DOMContentLoaded", async () => {
+document.addEventListener("DOMContentLoaded", () => {
     const contenedor = document.getElementById("contenedor");
     const mensaje = document.getElementById("mensaje");
+    const cargando = document.getElementById("cargando");
+    const formBusqueda = document.getElementById("form-busqueda");
+    const inputBusqueda = document.getElementById("input-busqueda");
+    const btnAnterior = document.getElementById("btn-anterior");
+    const btnSiguiente = document.getElementById("btn-siguiente");
 
-    try {
-        const res = await fetch("https://gutendex.com/books");
+    let urlActual = "https://gutendex.com/books";
+    let urlSiguiente = null;
+    let urlAnterior = null;
 
-        if (!res.ok) {
-            throw new Error("Error en la petición a Gutendex");
-        }
-
-        const data = await res.json();
+    async function cargarLibros(url) {
+        mensaje.textContent = "";
         contenedor.innerHTML = "";
+        cargando.classList.remove("d-none");
+        btnAnterior.disabled = true;
+        btnSiguiente.disabled = true;
 
-        let favoritos = JSON.parse(localStorage.getItem("favoritos")) || [];
-        let reacciones = JSON.parse(localStorage.getItem("reaccionesLibros")) || {};
+        try {
+            const res = await fetch(url);
+            if (!res.ok) throw new Error("Error en la petición a Gutendex");
 
-        for (const element of data.results) {
-            let autor = element.authors.length > 0
-                ? element.authors.map(a => a.name).join(", ")
-                : "Autor desconocido";
-            let resumen = element.summaries.length > 0
-                ? element.summaries[0]
-                : "No hay resumen disponible.";
-            let portada = element.formats["image/jpeg"] || "https://placehold.co/300x400?text=Sin+portada";
-            let enlace = element.formats["text/html"] || `https://www.gutenberg.org/ebooks/${element.id}`;
+            const data = await res.json();
+            urlSiguiente = data.next;
+            urlAnterior = data.previous;
 
-            let esFavorito = favoritos.includes(element.id);
+            btnAnterior.disabled = !urlAnterior;
+            btnSiguiente.disabled = !urlSiguiente;
 
-            let reaccion = reacciones[element.id] || {
-                likes: 0,
-                dislikes: 0,
-                miReaccion: null
-            };
+            if (data.results.length === 0) {
+                mensaje.textContent = "No se encontraron libros con esa búsqueda.";
+                return;
+            }
 
-            contenedor.innerHTML += `
-                <div class="col">
-                    <div class="card h-100 shadow-sm border-secondary">
-                        <div class="card-body d-flex flex-column">
-                            <span class="badge bg-light text-dark border align-self-start mb-2">
-                                Catálogo local
-                            </span>
+            const favoritos = JSON.parse(localStorage.getItem("favoritos")) || [];
+            const reacciones = JSON.parse(localStorage.getItem("reaccionesLibros")) || {};
 
-                            <h5 class="card-title fw-bold mb-1">${element.title}</h5>
+            let html = "";
 
-                            <h6 class="text-secondary mb-2">${autor}</h6>
+            for (const element of data.results) {
+                const autor = element.authors?.length > 0
+                    ? element.authors.map(a => a.name).join(", ")
+                    : "Autor desconocido";
 
-                            <p class="card-text text-secondary"
-                               style="
-                                   display: -webkit-box;
-                                   -webkit-line-clamp: 2;
-                                   -webkit-box-orient: vertical;
-                                   overflow: hidden;
-                               ">
-                                ${resumen}</p>
+                const resumen = element.summaries?.length > 0
+                    ? element.summaries[0]
+                    : "No hay resumen disponible.";
 
-                            <hr>
+                const portada = element.formats["image/jpeg"] || "https://placehold.co/300x400?text=Sin+portada";
+                const enlace = element.formats["text/html"] || `https://www.gutenberg.org/ebooks/${element.id}`;
+                const idiomas = element.languages?.length > 0 ? element.languages.join(", ").toUpperCase() : "N/A";
 
-                            <div class="d-flex justify-content-between align-items-center mt-auto">        
-                                <a href="${enlace}" target="_blank" class="btn btn-primary">
-                                    Leer
-                                </a>
+                const esFavorito = favoritos.includes(element.id);
+                const reaccion = reacciones[element.id] || { likes: 0, dislikes: 0, miReaccion: null };
 
-                                <div class="btn-group">
+                const claseLike = reaccion.miReaccion === "like" ? "btn-success" : "btn-outline-success";
+                const claseDislike = reaccion.miReaccion === "dislike" ? "btn-danger" : "btn-outline-danger";
 
-                                    <button class="btn btn-outline-success"
-                                            data-accion="like"
-                                            data-id="${element.id}">
-                                        <i class="bi bi-hand-thumbs-up"></i> ${reaccion.likes}
-                                    </button>
+                html += `
+                    <div class="col">
+                        <div class="card h-100 shadow-sm border-secondary">
+                            <img src="${portada}" class="card-img-top" alt="${element.title}" 
+                                 style="height: 250px; object-fit: cover;">
+                            
+                            <div class="card-body d-flex flex-column">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge bg-light text-dark border">
+                                        Idioma: ${idiomas}
+                                    </span>
+                                    <small class="text-muted">
+                                        <i class="bi bi-download"></i> ${element.download_count}
+                                    </small>
+                                </div>
 
-                                    <button class="btn btn-outline-danger"
-                                            data-accion="dislike"
-                                            data-id="${element.id}">
-                                        <i class="bi bi-hand-thumbs-down"></i> ${reaccion.dislikes}
-                                    </button>
+                                <h5 class="card-title fw-bold mb-1">${element.title}</h5>
+                                <h6 class="text-secondary mb-2">${autor}</h6>
 
-                                    <button class="btn btn-outline-warning"
-                                            data-accion="favorito"
-                                            data-id="${element.id}">
-                                        <i class="bi ${esFavorito ? 'bi-star-fill' : 'bi-star'}"></i>
-                                    </button>
+                                <p class="card-text text-secondary"
+                                   style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                                    ${resumen}
+                                </p>
+
+                                <hr class="mt-auto">
+
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <a href="${enlace}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                                        Leer
+                                    </a>
+
+                                    <div class="btn-group">
+                                        <button class="btn ${claseLike}" data-accion="like" data-id="${element.id}">
+                                            <i class="bi bi-hand-thumbs-up"></i> ${reaccion.likes}
+                                        </button>
+
+                                        <button class="btn ${claseDislike}" data-accion="dislike" data-id="${element.id}">
+                                            <i class="bi bi-hand-thumbs-down"></i> ${reaccion.dislikes}
+                                        </button>
+
+                                        <button class="btn btn-outline-warning" data-accion="favorito" data-id="${element.id}">
+                                            <i class="bi ${esFavorito ? 'bi-star-fill' : 'bi-star'}"></i>
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            `;
-        }
+                `;
+            }
 
-    } catch (error) {
-        mensaje.textContent = "Error al encontrar los libros.";
-        console.error(error);
+            contenedor.innerHTML = html;
+
+        } catch (error) {
+            mensaje.textContent = "Error al cargar los libros de Gutendex.";
+            console.error(error);
+        } finally {
+            cargando.classList.add("d-none");
+        }
     }
 
+    // Carga inicial
+    cargarLibros(urlActual);
+
+    // Buscador
+    formBusqueda.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const termino = inputBusqueda.value.trim();
+        const url = termino 
+            ? `https://gutendex.com/books?search=${encodeURIComponent(termino)}`
+            : "https://gutendex.com/books";
+        cargarLibros(url);
+    });
+
+    // Paginación
+    btnAnterior.addEventListener("click", () => {
+        if (urlAnterior) cargarLibros(urlAnterior);
+    });
+
+    btnSiguiente.addEventListener("click", () => {
+        if (urlSiguiente) cargarLibros(urlSiguiente);
+    });
+
+    // Delegación de eventos para Likes, Dislikes y Favoritos
     contenedor.addEventListener("click", (e) => {
         const boton = e.target.closest("button[data-accion]");
         if (!boton) return;
@@ -100,28 +149,22 @@ document.addEventListener("DOMContentLoaded", async () => {
         const id = Number(boton.dataset.id);
         const accion = boton.dataset.accion;
 
-        let reacciones = JSON.parse(localStorage.getItem("reaccionesLibros")) || {};
+        const reacciones = JSON.parse(localStorage.getItem("reaccionesLibros")) || {};
         let favoritos = JSON.parse(localStorage.getItem("favoritos")) || [];
 
         if (accion === "like" || accion === "dislike") {
             if (!reacciones[id]) {
-                reacciones[id] = {
-                    likes: 0,
-                    dislikes: 0,
-                    miReaccion: null
-                };
+                reacciones[id] = { likes: 0, dislikes: 0, miReaccion: null };
             }
 
-            let reaccion = reacciones[id];
+            const reaccion = reacciones[id];
 
             if (accion === "like") {
                 if (reaccion.miReaccion === "like") {
                     reaccion.likes--;
                     reaccion.miReaccion = null;
                 } else {
-                    if (reaccion.miReaccion === "dislike") {
-                        reaccion.dislikes--;
-                    }
+                    if (reaccion.miReaccion === "dislike") reaccion.dislikes--;
                     reaccion.likes++;
                     reaccion.miReaccion = "like";
                 }
@@ -130,32 +173,26 @@ document.addEventListener("DOMContentLoaded", async () => {
                     reaccion.dislikes--;
                     reaccion.miReaccion = null;
                 } else {
-                    if (reaccion.miReaccion === "like") {
-                        reaccion.likes--;
-                    }
+                    if (reaccion.miReaccion === "like") reaccion.likes--;
                     reaccion.dislikes++;
                     reaccion.miReaccion = "dislike";
                 }
             }
-            localStorage.setItem(
-                "reaccionesLibros",
-                JSON.stringify(reacciones)
-            );
+
+            localStorage.setItem("reaccionesLibros", JSON.stringify(reacciones));
 
             const tarjeta = boton.closest(".card");
-
             const btnLike = tarjeta.querySelector('[data-accion="like"]');
             const btnDislike = tarjeta.querySelector('[data-accion="dislike"]');
 
-            btnLike.innerHTML =
-                `<i class="bi bi-hand-thumbs-up"></i> ${reaccion.likes}`;
+            btnLike.innerHTML = `<i class="bi bi-hand-thumbs-up"></i> ${reaccion.likes}`;
+            btnDislike.innerHTML = `<i class="bi bi-hand-thumbs-down"></i> ${reaccion.dislikes}`;
 
-            btnDislike.innerHTML =
-                `<i class="bi bi-hand-thumbs-down"></i> ${reaccion.dislikes}`;
-        }
+            // Actualizar estilos visuales
+            btnLike.className = `btn ${reaccion.miReaccion === "like" ? "btn-success" : "btn-outline-success"}`;
+            btnDislike.className = `btn ${reaccion.miReaccion === "dislike" ? "btn-danger" : "btn-outline-danger"}`;
 
-        else if (accion === "favorito") {
-
+        } else if (accion === "favorito") {
             if (favoritos.includes(id)) {
                 favoritos = favoritos.filter(libroId => libroId !== id);
                 boton.innerHTML = '<i class="bi bi-star"></i>';
@@ -163,11 +200,7 @@ document.addEventListener("DOMContentLoaded", async () => {
                 favoritos.push(id);
                 boton.innerHTML = '<i class="bi bi-star-fill"></i>';
             }
-            localStorage.setItem(
-                "favoritos",
-                JSON.stringify(favoritos)
-            );
-            console.log("Favoritos:", favoritos);
+            localStorage.setItem("favoritos", JSON.stringify(favoritos));
         }
     });
 });
