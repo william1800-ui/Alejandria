@@ -12,16 +12,16 @@
  <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
     <div class="container">
 
-        <a class="navbar-brand" href="administrador.html">
+        <a class="navbar-brand">
             <i class="bi bi-book"></i> Alejandria
         </a>
 
         <div class="d-flex align-items-center gap-3 ms-auto me-3">
             <a href="cliente.html" class="nav-link text-white">Inicio</a>
-            <a href="./subPestañas/catalogo.html" class="nav-link text-white">Catálogo</a>
-            <a href="./subPestañas/misLibros.html" class="nav-link text-white">Mi biblioteca</a>
-            <a href="./subPestañas/perfil.html" class="nav-link text-white">Perfil</a>
-        <a href="./subPestañas/contacto.html" class="nav-link">Contacto</a>
+            <a href="catalogo.html" class="nav-link text-white">Catálogo</a>
+            <a href="misLibros.html" class="nav-link text-white">Mi biblioteca</a>
+            <a href="perfil.html" class="nav-link text-white">Perfil</a>
+            <a href="contacto.html" class="nav-link text-white">Contacto</a>
         </div>
 
         <div class="d-flex align-items-center gap-2" id="nav-user-section">
@@ -66,6 +66,11 @@
         </div>
     </div>
 
-    <script src="../js/funciones.js"></script>
+    <script src="../js/gemeral.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () =>{
+            verificarAcceso('Cliente')
+        });
+    </script>
 </body>
 </html>

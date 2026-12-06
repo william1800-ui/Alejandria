@@ -16,17 +16,9 @@ document.getElementById("btnIngresar").addEventListener("click",async (e) => {
     if(usuarioAutenticado){
         sessionStorage.removeItem('sesionType');
         sessionStorage.setItem('sesionActiva', JSON.stringify(usuarioAutenticado));
-        sessionStorage.setItem('sesionType', JSON.stringify(usuarioAutenticado.rol));
+        sessionStorage.setItem('sesionType', usuarioAutenticado.rol);
         window.location.href = usuarioAutenticado.url
     }else{
         document.getElementById('mensaje').classList.remove('d-none');
     }
 });
-
-//funcion para saltarse el login
-function saltarLoginSiAutenticado(){
-    const sesion = Json.parse(sessionStorage.getItem('sesionActiva'));
-    if (sesion){
-        window.location.href = sesion.url
-    }
-}
