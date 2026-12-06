@@ -1,6 +1,6 @@
 const registros = [
     { user: "will", pass: "admin123", rol: "Administrador", url: "admin.html" },
-    { user: "dann", pass: "user123", rol: "Administrador", url: "admin.html" }
+{ user: "dann", pass: "user123", rol: "Cliente", url: "cliente.html" }
 ];
 
 document.getElementById("btnIngresar")?.addEventListener("click", (e) => {
