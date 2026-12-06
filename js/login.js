@@ -1,8 +1,7 @@
  //lista de personas (roles)
 const registros = [
     {user:'will', pass:'admin123', rol:'Administrador', url:'admin.html'},
-    {user:'dann', pass:'admin321', rol:'Administrador', url:'admin.html'},
-    {user:'user1', pass:'user123', rol:'Cliente', url:'cliente.html'},
+    {user:'dann', pass:'user123', rol:'Cliente', url:'cliente.html'},
 ];
 
 document.getElementById("btnIngresar").addEventListener("click",async (e) => {
