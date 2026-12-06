@@ -4,16 +4,11 @@ let btnBiblioteca;
 let btnPerfil;
 let btnContacto;
 
-const registros = [
-    { user: "will", pass: "admin123", rol: "Administrador", url: "admin.html" },
-    { user: "dann", pass: "user123", rol: "Cliente", url: "cliente.html" }
-];
-
 function obtenerSesionActiva() {
     try {
         const raw = sessionStorage.getItem("sesionActiva");
         return raw ? JSON.parse(raw) : null;
-    } catch (e) {
+    } catch {
         return null;
     }
 }
@@ -28,36 +23,22 @@ document.addEventListener("DOMContentLoaded", () => {
     btnPerfil = document.getElementById("btnPerfil");
     btnContacto = document.getElementById("btnContacto");
 
-    if (tipoInicio === "Invitado" || !tipoInicio) {
-        procesosInvitado();
-    } else if (tipoInicio === "Administrador") {
+    if (tipoInicio === "Administrador") {
         procesosAdmin(sesion);
     } else if (tipoInicio === "Cliente") {
         procesosCliente(sesion);
-    }
-
-    const btnIngresar = document.getElementById("btnIngresar");
-    if (btnIngresar) {
-        btnIngresar.addEventListener("click", (e) => {
-            e.preventDefault();
-
-            const inputUser = document.getElementById("username").value.trim();
-            const inputPass = document.getElementById("password").value.trim();
-
-            const usuarioAutenticado = registros.find(
-                u => u.user === inputUser && u.pass === inputPass
-            );
-
-            if (usuarioAutenticado) {
-                sessionStorage.setItem("sesionActiva", JSON.stringify(usuarioAutenticado));
-                sessionStorage.setItem("sesionType", usuarioAutenticado.rol);
-                window.location.href = usuarioAutenticado.url;
-            } else {
-                document.getElementById("mensaje")?.classList.remove("d-none");
-            }
-        });
+    } else {
+        procesosInvitado();
     }
 });
+
+function verificarAcceso(rolRequerido) {
+    const sesion = obtenerSesionActiva();
+    const rolActual = sesion?.rol || sessionStorage.getItem("sesionType");
+    if (rolActual !== rolRequerido) {
+        window.location.href = "../index.html";
+    }
+}
 
 function procesosInvitado() {
     if (btnInicio) btnInicio.href = "../index.html";
@@ -65,17 +46,17 @@ function procesosInvitado() {
     if (btnContacto) btnContacto.href = "contacto.html";
 
     if (btnBiblioteca) {
-        btnBiblioteca.outerHTML = `
-            <a class="btn btn-outline-secondary" id="btnBiblioteca" onclick="mensajeLog()">
-                <i class="bi bi-lock"></i> Mi biblioteca
-            </a>`;
+        btnBiblioteca.removeAttribute("href");
+        btnBiblioteca.className = "btn btn-outline-secondary";
+        btnBiblioteca.onclick = mensajeLog;
+        btnBiblioteca.innerHTML = `<i class="bi bi-lock"></i> Mi biblioteca`;
     }
 
     if (btnPerfil) {
-        btnPerfil.outerHTML = `
-            <a class="btn btn-outline-secondary" id="btnPerfil" onclick="mensajeLog()">
-                <i class="bi bi-lock"></i> Perfil
-            </a>`;
+        btnPerfil.removeAttribute("href");
+        btnPerfil.className = "btn btn-outline-secondary";
+        btnPerfil.onclick = mensajeLog;
+        btnPerfil.innerHTML = `<i class="bi bi-lock"></i> Perfil`;
     }
 
     const tituloP = document.getElementById("tituloP");
@@ -88,15 +69,14 @@ function renderizarNavSesion(sesion, rolTexto) {
     const navUserSection = document.getElementById("nav-user-section");
     if (!navUserSection) return;
 
-    const etiquetaUsuario = sesion?.user ? `${sesion.user} (${rolTexto})` : rolTexto;
+    const etiqueta = sesion?.user ? `${sesion.user} (${rolTexto})` : rolTexto;
 
     navUserSection.innerHTML = `
-        <div class="d-flex align-items-center gap-2">
-            <span class="badge bg-light text-dark">${etiquetaUsuario}</span>
-            <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
-                Cerrar sesión
-            </button>
-        </div>`;
+        <span class="badge bg-light text-dark">${etiqueta}</span>
+        <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
+            Cerrar sesión
+        </button>
+    `;
 }
 
 function procesosCliente(sesion) {
@@ -138,11 +118,13 @@ function procesosAdmin(sesion) {
 function cerrarSesion() {
     sessionStorage.removeItem("sesionActiva");
     sessionStorage.removeItem("sesionType");
-    window.location.href = "../index.html";
+    const enSubcarpeta = window.location.pathname.includes("/html/");
+    window.location.href = enSubcarpeta ? "../index.html" : "./index.html";
 }
 
 function Ingresar() {
-    window.location.href = "html/login.html";
+    const enSubcarpeta = window.location.pathname.includes("/html/");
+    window.location.href = enSubcarpeta ? "login.html" : "./html/login.html";
 }
 
 function mensajeLog() {
