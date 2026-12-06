@@ -1,132 +1,91 @@
-let btnInicio;
-let btnCatalogo;
-let btnBiblioteca;
-let btnPerfil;
-let btnContacto;
+let tipoInicio;
+document.addEventListener("DOMContentLoaded", async () => {    
+    tipoInicio = sessionStorage.getItem("sesionType");
 
-function obtenerSesionActiva() {
-    try {
-        const raw = sessionStorage.getItem("sesionActiva");
-        return raw ? JSON.parse(raw) : null;
-    } catch {
-        return null;
-    }
-}
+    let btnInicio = document.getElementById("btnInicio");
+    let btnCatalogo = document.getElementById("btnCatalogo");
+    let btnBiblioteca = document.getElementById("btnBiblioteca");
+    let btnPerfil = document.getElementById("btnPerfil");
+    let btnContacto = document.getElementById("btnContacto");
 
-document.addEventListener("DOMContentLoaded", () => {
-    const sesion = obtenerSesionActiva();
-    const tipoInicio = sesion?.rol || sessionStorage.getItem("sesionType");
-
-    btnInicio = document.getElementById("btnInicio");
-    btnCatalogo = document.getElementById("btnCatalogo");
-    btnBiblioteca = document.getElementById("btnBiblioteca");
-    btnPerfil = document.getElementById("btnPerfil");
-    btnContacto = document.getElementById("btnContacto");
-
-    if (tipoInicio === "Administrador") {
-        procesosAdmin(sesion);
-    } else if (tipoInicio === "Cliente") {
-        procesosCliente(sesion);
-    } else {
+    if (tipoInicio === "Invitado" || tipoInicio === null ) {
         procesosInvitado();
-    }
+    }else if (tipoInicio === "Administrador") {
+        procesosAdmin();
+    } else if(tipoInicio === "Cliente") {
+        procesosCliente();
+    }  
 });
+function procesosInvitado(){
 
-function verificarAcceso(rolRequerido) {
-    const sesion = obtenerSesionActiva();
-    const rolActual = sesion?.rol || sessionStorage.getItem("sesionType");
-    if (rolActual !== rolRequerido) {
-        window.location.href = "../index.html";
-    }
+    btnInicio.href = '../index.html';
+    btnCatalogo.href = 'catalogo.html';
+    
+    btnBiblioteca.innerHTML = `
+        <a class="btn btn-outline-secondary" onclick="mensajeLog()">
+        <i class="bi bi-lock"></i> Mi biblioteca</a>`;
+        
+    btnPerfil.innerHTML =`      
+            <a class="btn btn-outline-secondary" onclick="mensajeLog()">
+            <i class="bi bi-lock"></i> Perfil</a>`;
+    
+    btnContacto.href = 'contacto.html';
+
+    document.getElementById('tituloP').textContent += " - invitado"
 }
 
-function procesosInvitado() {
-    if (btnInicio) btnInicio.href = "../index.html";
-    if (btnCatalogo) btnCatalogo.href = "catalogo.html";
-    if (btnContacto) btnContacto.href = "contacto.html";
+function procesosCliente(){
+    btnInicio.href = 'cliente.html';
+    btnCatalogo.href = 'catalogo.html';
+    btnBiblioteca.href = 'misLibros.html';
+    btnPerfil.href = 'perfil.html';     
+    btnContacto.href = 'contacto.html';
 
-    if (btnBiblioteca) {
-        btnBiblioteca.removeAttribute("href");
-        btnBiblioteca.className = "btn btn-outline-secondary";
-        btnBiblioteca.onclick = mensajeLog;
-        btnBiblioteca.innerHTML = `<i class="bi bi-lock"></i> Mi biblioteca`;
-    }
-
-    if (btnPerfil) {
-        btnPerfil.removeAttribute("href");
-        btnPerfil.className = "btn btn-outline-secondary";
-        btnPerfil.onclick = mensajeLog;
-        btnPerfil.innerHTML = `<i class="bi bi-lock"></i> Perfil`;
-    }
-
-    const tituloP = document.getElementById("tituloP");
-    if (tituloP && !tituloP.textContent.includes("- invitado")) {
-        tituloP.textContent += " - invitado";
-    }
+    document.getElementById('nav-user-section').innerHTML = `<div class="d-flex align-items-center gap-2" id="nav-user-section">
+            <a class="btn btn-outline-danger" onclick="cerrarSesion()">Cerrar sesión</a>
+        </div>`
+    document.getElementById('tituloP').textContent += " - cliente"
 }
 
-function renderizarNavSesion(sesion, rolTexto) {
-    const navUserSection = document.getElementById("nav-user-section");
-    if (!navUserSection) return;
+function procesosAdmin(){
+    btnInicio.href = 'admin.html';
+    btnCatalogo.href = 'catalogo.html';
+    btnBiblioteca.href = 'misLibros.html';
+    btnPerfil.href = 'perfil.html';     
+    btnContacto.href = 'contacto.html';    
 
-    const etiqueta = sesion?.user ? `${sesion.user} (${rolTexto})` : rolTexto;
-
-    navUserSection.innerHTML = `
-        <span class="badge bg-light text-dark">${etiqueta}</span>
-        <button type="button" class="btn btn-outline-danger btn-sm" onclick="cerrarSesion()">
-            Cerrar sesión
-        </button>
-    `;
+    let nav = document.getElementById('nav');
+    nav.classList.remove('bg-dark');
+    nav.style.backgroundColor = "#58349A";
+    
+    document.getElementById('nav-user-section').innerHTML = `<div class="d-flex align-items-center gap-2" id="nav-user-section">
+            <a class="btn btn-outline-danger" onclick="cerrarSesion()">Cerrar sesión</a>
+        </div>`
+    document.getElementById('tituloP').textContent += " - administrador"
 }
 
-function procesosCliente(sesion) {
-    if (btnInicio) btnInicio.href = "cliente.html";
-    if (btnCatalogo) btnCatalogo.href = "catalogo.html";
-    if (btnBiblioteca) btnBiblioteca.href = "misLibros.html";
-    if (btnPerfil) btnPerfil.href = "perfil.html";
-    if (btnContacto) btnContacto.href = "contacto.html";
+function cerrarSesion(){
+    sessionStorage.removeItem('sesionActiva');
+    sessionStorage.removeItem('sesionType');
+    window.location.href = '../index.html';
 
-    renderizarNavSesion(sesion, "Cliente");
-
-    const tituloP = document.getElementById("tituloP");
-    if (tituloP && !tituloP.textContent.includes("- cliente")) {
-        tituloP.textContent += " - cliente";
-    }
-}
-
-function procesosAdmin(sesion) {
-    if (btnInicio) btnInicio.href = "admin.html";
-    if (btnCatalogo) btnCatalogo.href = "catalogo.html";
-    if (btnBiblioteca) btnBiblioteca.href = "misLibros.html";
-    if (btnPerfil) btnPerfil.href = "perfil.html";
-    if (btnContacto) btnContacto.href = "contacto.html";
-
-    const nav = document.getElementById("nav");
-    if (nav) {
-        nav.classList.remove("bg-dark");
-        nav.style.backgroundColor = "#58349A";
-    }
-
-    renderizarNavSesion(sesion, "Administrador");
-
-    const tituloP = document.getElementById("tituloP");
-    if (tituloP && !tituloP.textContent.includes("- administrador")) {
-        tituloP.textContent += " - administrador";
-    }
-}
-
-function cerrarSesion() {
-    sessionStorage.removeItem("sesionActiva");
-    sessionStorage.removeItem("sesionType");
-    const enSubcarpeta = window.location.pathname.includes("/html/");
-    window.location.href = enSubcarpeta ? "../index.html" : "./index.html";
 }
 
 function Ingresar() {
-    const enSubcarpeta = window.location.pathname.includes("/html/");
-    window.location.href = enSubcarpeta ? "login.html" : "./html/login.html";
+    try {
+        window.location.href = 'login.html';
+
+    } catch (error) {
+        try {
+            window.location.href = '.html/login.html';
+            
+        } catch (error) {
+            
+        }
+    }
 }
 
-function mensajeLog() {
+function mensajeLog(){
     alert("Debes iniciar sesión");
+            return;
 }
