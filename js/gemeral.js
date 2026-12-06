@@ -13,7 +13,6 @@ document.addEventListener("DOMContentLoaded", async () => {
     }else if (tipoInicio === "Administrador") {
         procesosAdmin();
     } else if(tipoInicio === "Cliente") {
-        console.log("hola");
         procesosCliente();
     }  
 });
