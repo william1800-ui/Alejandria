@@ -6,6 +6,44 @@ document.addEventListener("DOMContentLoaded", () => {
     const inputBusqueda = document.getElementById("input-busqueda");
     const btnAnterior = document.getElementById("btn-anterior");
     const btnSiguiente = document.getElementById("btn-siguiente");
+    const navUserSection = document.getElementById("nav-user-section");
+    const tituloP = document.getElementById("tituloP");
+
+    function sincronizarSesionNavbar() {
+        if (!navUserSection) return;
+
+        const rawSesion = sessionStorage.getItem("sesionActiva");
+        const tipoSesion = sessionStorage.getItem("sesionType");
+
+        if (!rawSesion && !tipoSesion) return;
+
+        try {
+            const sesion = rawSesion ? JSON.parse(rawSesion) : {};
+            const usuario = sesion.user || tipoSesion || "Usuario";
+            const rol = sesion.rol || tipoSesion || "";
+
+            if (tituloP && rol) {
+                tituloP.textContent = `Catálogo - ${rol.toLowerCase()}`;
+            }
+
+            navUserSection.innerHTML = `
+                <span class="badge bg-success text-light">${usuario}${rol ? ` (${rol})` : ""}</span>
+                <button type="button" id="btn-cerrar-sesion-nav" class="btn btn-outline-danger btn-sm">
+                    Cerrar sesión
+                </button>
+            `;
+
+            document.getElementById("btn-cerrar-sesion-nav")?.addEventListener("click", () => {
+                sessionStorage.removeItem("sesionActiva");
+                sessionStorage.removeItem("sesionType");
+                window.location.href = "../index.html";
+            });
+        } catch (error) {
+            console.warn("Error al leer sesionActiva:", error);
+        }
+    }
+
+    sincronizarSesionNavbar();
 
     let urlActual = "https://gutendex.com/books";
     let urlSiguiente = null;
