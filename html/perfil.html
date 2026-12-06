@@ -19,7 +19,7 @@
             <div class="d-flex align-items-center gap-3 ms-auto me-3">
                 <a href="../index.html" class="nav-link text-white" id="btnInicio">Inicio</a>
                 <a href="./catalogo.html" class="nav-link text-white" id="btnCatalogo">Catálogo</a>
-                <a href="./biblioteca.html" class="nav-link text-white" id="btnBiblioteca">Mi biblioteca</a>
+                <a href="./misLibros.html" class="nav-link text-white" id="btnBiblioteca">Mi biblioteca</a>
                 <a href="./perfil.html" class="nav-link text-white" id="btnPerfil">Perfil</a>
                 <a href="./contacto.html" class="nav-link text-white" id="btnContacto">Contacto</a>
             </div>
@@ -44,13 +44,13 @@
                 <div id="avatar-inicial"
                      class="rounded-circle bg-dark text-white d-flex align-items-center justify-content-center fw-bold fs-3 flex-shrink-0"
                      style="width: 64px; height: 64px;">
-                    W
+                    A
                 </div>
 
                 <div>
-                    <h3 id="perfil-nombre" class="fw-bold mb-1">William Onassis</h3>
+                    <h3 id="perfil-nombre" class="fw-bold mb-1">Usuario</h3>
                     <p id="perfil-bio" class="text-secondary mb-0">
-                        Lector habitual. Explorando novelas clásicas, ciencia ficción y ensayos en Alejandría.
+                        Lector en Alejandría.
                     </p>
                 </div>
             </div>
@@ -104,59 +104,6 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../js/gemeral.js"></script>
-    <script>
-     function obtenerUsuarioActual() {
-    try {
-        const sesion = JSON.parse(sessionStorage.getItem("sesionActiva"));
-        if (sesion?.user) {
-            return {
-                clave: sesion.user,
-                nombreDefault: sesion.user,
-                bioDefault: `Perfil de ${sesion.rol || "usuario"} en Alejandría.`
-            };
-        }
-    } catch (e) {}
-
-    const rol = sessionStorage.getItem("sesionType") || "invitado";
-    return {
-        clave: rol.toLowerCase(),
-        nombreDefault: rol === "Invitado" ? "Invitado" : rol,
-        bioDefault: "Explorando el catálogo de libros en Alejandría."
-    };
-}
-
-function cargarDatosPerfil() {
-    const actual = obtenerUsuarioActual();
-    const claveStorage = `perfilAlejandria_${actual.clave}`;
-
-    const guardado = JSON.parse(localStorage.getItem(claveStorage)) || {
-        nombre: actual.nombreDefault,
-        bio: actual.bioDefault
-    };
-
-    perfilNombre.textContent = guardado.nombre;
-    perfilBio.textContent = guardado.bio;
-    avatarInicial.textContent = guardado.nombre.trim().charAt(0).toUpperCase() || "U";
-
-    inputNombre.value = guardado.nombre;
-    inputBio.value = guardado.bio;
-}
-
-formEditar.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const actual = obtenerUsuarioActual();
-    const claveStorage = `perfilAlejandria_${actual.clave}`;
-
-    const nuevoPerfil = {
-        nombre: inputNombre.value.trim(),
-        bio: inputBio.value.trim()
-    };
-    localStorage.setItem(claveStorage, JSON.stringify(nuevoPerfil));
-    cargarDatosPerfil();
-
-    const instanciaModal = bootstrap.Modal.getInstance(modalEl);
-    if (instanciaModal) instanciaModal.hide();
-});
-    </script>
+    <script src="../js/perfil.js"></script>
 </body>
 </html>
